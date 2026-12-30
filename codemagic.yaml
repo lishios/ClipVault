@@ -1,0 +1,18 @@
+workflows:
+  ios:
+    name: Build IPA
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - xcodegen generate
+      - >
+        xcodebuild -project ClipVault.xcodeproj -scheme ClipVault
+        -configuration Release -sdk iphoneos -derivedDataPath build
+        CODE_SIGNING_ALLOWED=NO build
+      - |
+        mkdir Payload
+        cp -R build/Build/Products/Release-iphoneos/ClipVault.app Payload/
+        zip -r ClipVault.ipa Payload
+    artifacts:
+      - ClipVault.ipa
